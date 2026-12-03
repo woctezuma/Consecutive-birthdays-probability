@@ -8,9 +8,8 @@ repos:
       args: [
       --fix,
       --unsafe-fixes,
-      --target-version, "py312",
+      --target-version, "py315",
       --select, "ALL",
       --ignore, "ANN,D,E501,S101,S311,T20"
       ]
     - id: ruff-format
-

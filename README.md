@@ -1,4 +1,4 @@
-﻿# Consecutive birthdays probability
+# Consecutive birthdays probability
 
 [![Build status][Build image]][Build]
 [![Code coverage][Codecov image]][Codecov]
@@ -12,6 +12,46 @@
 
   [Codecov]: https://codecov.io/gh/woctezuma/Consecutive-birthdays-probability
   [Codecov image]: https://codecov.io/gh/woctezuma/Consecutive-birthdays-probability/branch/master/graph/badge.svg
+
+## Usage
+
+Requires Python 3.15+. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Compute the exact probability and the approximation for a given number of people:
+
+```bash
+python get_solution.py --people 23
+```
+
+Or sweep the default range (1-33 people):
+
+```bash
+python get_solution.py
+```
+
+Run the Monte Carlo simulation to get a 99%-confidence interval:
+
+```bash
+python get_confidence_interval.py --people 23 --iter 1000000
+```
+
+Generate a comparison plot (exact vs approximation vs simulation):
+
+```bash
+python plot_comparison.py --max-people 17 --iter 200000 --output comparison.png
+```
+
+Run the tests:
+
+```bash
+pytest tests.py
+```
+
+## Theory
 
 Let n be a number of people. At least two of them may be born on the same day of the year with probability:
 
