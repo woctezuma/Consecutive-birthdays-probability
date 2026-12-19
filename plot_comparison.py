@@ -1,5 +1,4 @@
 import argparse
-from contextlib import suppress
 
 import matplotlib as mpl
 
@@ -21,13 +20,12 @@ def plot_comparison(
     guess: list[float] = []
     lower: list[float] = []
     upper: list[float] = []
-    with suppress(OverflowError):
-        for n in people:
-            exact.append(get_correct_solution(n))
-            guess.append(get_my_guess(n))
-            lo, hi = get_confidence_interval(n, num_iter=num_iter)
-            lower.append(lo)
-            upper.append(hi)
+    for n in people:
+        exact.append(get_correct_solution(n))
+        guess.append(get_my_guess(n))
+        lo, hi = get_confidence_interval(n, num_iter=num_iter)
+        lower.append(lo)
+        upper.append(hi)
 
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.plot(people, exact, "o-", label="Exact solution", color="black")
