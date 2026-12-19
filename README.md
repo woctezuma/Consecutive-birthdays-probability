@@ -15,7 +15,7 @@
 
 ## Usage
 
-Requires Python 3.15+. Install dependencies:
+Requires Python 3.11+ (tested on 3.11, 3.12, 3.13, and 3.15). Install dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -32,6 +32,9 @@ Or sweep the default range (1-33 people):
 ```bash
 python get_solution.py
 ```
+
+> Note: the exact formula involves huge alternating terms and raises `OverflowError` for 34 people or more,
+> so the default sweep stops at 33 people.
 
 Run the Monte Carlo simulation to get a 99%-confidence interval:
 

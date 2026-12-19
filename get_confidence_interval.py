@@ -9,9 +9,11 @@ def get_confidence_interval(
     num_iter: int = 1_000_000,
     percentile: float = 2.576,
     num_days: int = 365,
+    seed: int | None = None,
 ) -> tuple[float, float]:
     """Compute a 99%-confidence interval for consecutive birthdays probability."""
-    samples = np.random.randint(1, num_days + 1, size=(num_iter, num_people))
+    rng = np.random.default_rng(seed)
+    samples = rng.integers(1, num_days + 1, size=(num_iter, num_people))
     samples.sort(axis=1)
     diffs = np.diff(samples, axis=1)
     is_consecutive = np.any(diffs == 1, axis=1)
