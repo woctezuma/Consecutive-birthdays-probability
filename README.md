@@ -6,10 +6,6 @@
   [Build]: <https://github.com/woctezuma/Consecutive-birthdays-probability/actions>
   [Build image]: <https://github.com/woctezuma/Consecutive-birthdays-probability/workflows/Python package/badge.svg?branch=master>
 
-  [PyUp]: https://pyup.io/repos/github/woctezuma/Consecutive-birthdays-probability/
-  [Dependency image]: https://pyup.io/repos/github/woctezuma/Consecutive-birthdays-probability/shield.svg
-  [Python3 image]: https://pyup.io/repos/github/woctezuma/Consecutive-birthdays-probability/python-3-shield.svg
-
   [Codecov]: https://codecov.io/gh/woctezuma/Consecutive-birthdays-probability
   [Codecov image]: https://codecov.io/gh/woctezuma/Consecutive-birthdays-probability/branch/master/graph/badge.svg
 
@@ -27,16 +23,18 @@ Compute the exact probability and the approximation for a given number of people
 python get_solution.py --people 23
 ```
 
-Or sweep the default range (1-33 people):
+Or sweep the default range (1-50 people):
 
 ```bash
 python get_solution.py
 ```
 
-> Note: the exact formula involves huge alternating terms and raises `OverflowError` for 34 people or more,
-> so the default sweep stops at 33 people.
+The exact solution uses Stirling numbers of the second kind and exact rational
+arithmetic, so it avoids the float cancellation and overflow of the original
+formula and works for any number of people.
 
-Run the Monte Carlo simulation to get a 99%-confidence interval:
+Run the Monte Carlo simulation (processed in memory-bounded chunks) to get a
+99% Wilson score confidence interval:
 
 ```bash
 python get_confidence_interval.py --people 23 --iter 1000000
@@ -64,10 +62,16 @@ But what is the probability that at least two of them are born on two consecutiv
 31st and January 1st also consecutive)? Simulating pseudo-random integers with Python, we get a 99%-confidence interval
 for any number of people. It seems a good approximation is:
 
-> (1 − (n−1)(2×365+n−1)) × (1 − ∏_{i=0}^{n−1} (365−2*i)/365)
+> (1 − (n−1)/(2×365+n−1)) × (1 − ∏_{i=0}^{n−1} (365−2*i)/365)
 
 Here is the correct formula:
 
 > 1 − ∑_{k=1}^{n} 1/((365^(n−k))*k) × (∏_{i=1}^{k−1} (365−(k+i))/(365×i)) × (∑_{j=0}^{k−1}(−1)^j C_j^k (k−j)^n)
 
 An explanation can be found [here](http://math.stackexchange.com/questions/18268/consecutive-birthdays-probability/18363#18363).
+
+In the implementation, the alternating sum ∑_{j=0}^{k} (−1)^j C_j^k (k−j)^n is
+evaluated as k! × S(n, k), where S(n, k) is a Stirling number of the second
+kind, and every term is accumulated as an exact `Fraction`. Terms with
+k ≥ 365 are excluded, as their gap factors turn negative and become spurious.
+This makes the result exact (up to the final float conversion) for any n.

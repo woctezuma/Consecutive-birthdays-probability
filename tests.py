@@ -1,15 +1,48 @@
 import unittest
-from itertools import pairwise
+from itertools import pairwise, product
+from math import comb
+
+import numpy as np
 
 import get_confidence_interval
 import get_solution
 import plot_comparison
 
-MAX_PEOPLE = 33  # the exact formula overflows at 34 people
+MAX_PEOPLE = 100
+LEGACY_MAX_PEOPLE = 33
+GUESS_MAX_PEOPLE = 33
+GUESS_TOLERANCE = 0.05  # max observed |guess - exact| is ~0.03 at n=33
+LEGACY_TOLERANCE = 1e-9
+BRUTE_FORCE_TOLERANCE = 1e-12
 NUM_ITER = 10_000
 CI_NUM_ITER = 100_000
-GUESS_TOLERANCE = 0.05  # max observed |guess - exact| is ~0.03 at n=33
 SEED = 0
+
+
+def legacy_float_solution(num_people: int, num_days: int = 365) -> float:
+    """Previous float implementation, kept as a reference for cross-checks."""
+    result = 0
+    for k in range(1, num_people + 1):
+        my_product = 1 / float(k * pow(num_days, num_people - k))
+        for i in range(1, k):
+            my_product *= (num_days - (k + i)) / float(num_days * i)
+        my_sum = 0
+        for j in range(k + 1):
+            my_sum += pow(-1, j) * comb(k, j) * pow(k - j, num_people)
+        result += my_product * my_sum
+    return 1 - result
+
+
+def brute_force_solution(num_people: int, num_days: int) -> float:
+    """Exhaustively enumerate all birthday combinations."""
+    positive = 0
+    total = 0
+    for birthdays in product(range(1, num_days + 1), repeat=num_people):
+        total += 1
+        days = set(birthdays)
+        if any((day % num_days) + 1 in days for day in days):
+            positive += 1
+    return positive / total
 
 
 class TestGetSolutionMethods(unittest.TestCase):
@@ -29,8 +62,20 @@ class TestGetSolutionMethods(unittest.TestCase):
             proba = get_solution.get_correct_solution(n)
             assert 0.0 <= proba <= 1.0
 
+    def test_matches_legacy_float_implementation(self):
+        for n in range(1, LEGACY_MAX_PEOPLE + 1):
+            exact = get_solution.get_correct_solution(n)
+            assert abs(exact - legacy_float_solution(n)) < LEGACY_TOLERANCE
+
+    def test_matches_brute_force(self):
+        for num_days in (4, 5, 6):
+            for n in range(1, num_days + 2):
+                exact = get_solution.get_correct_solution(n, num_days)
+                expected = brute_force_solution(n, num_days)
+                assert abs(exact - expected) < BRUTE_FORCE_TOLERANCE
+
     def test_guess_close_to_exact(self):
-        for n in range(2, MAX_PEOPLE + 1):
+        for n in range(2, GUESS_MAX_PEOPLE + 1):
             exact = get_solution.get_correct_solution(n)
             guess = get_solution.get_my_guess(n)
             assert abs(exact - guess) < GUESS_TOLERANCE
@@ -65,7 +110,15 @@ class TestGetConfidenceIntervalMethods(unittest.TestCase):
             num_iter=NUM_ITER,
             seed=SEED,
         )
-        assert lower <= upper
+        assert 0.0 <= lower <= upper <= 1.0
+
+    def test_count_consecutive_birthdays(self):
+        count = get_confidence_interval.count_consecutive_birthdays
+        assert count(np.array([[365, 1]])) == 1
+        assert count(np.array([[1, 365]])) == 1
+        assert count(np.array([[5, 6]])) == 1
+        assert count(np.array([[1, 3]])) == 0
+        assert count(np.array([[10, 10]])) == 0
 
 
 class TestPlotComparisonMethods(unittest.TestCase):
