@@ -1,9 +1,9 @@
 import argparse
 from contextlib import suppress
 
-import matplotlib
+import matplotlib as mpl
 
-matplotlib.use("Agg")
+mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 from get_confidence_interval import get_confidence_interval
